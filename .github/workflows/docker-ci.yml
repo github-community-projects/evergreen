@@ -23,4 +23,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the Docker image
-        run: docker build . --file Dockerfile --platform linux/amd64
+        run: docker build . --file Dockerfile --platform linux/amd64 --tag evergreen:ci
+      - name: Check that the image runs git
+        run: docker run --rm --entrypoint git evergreen:ci --version
+      - name: Check that the image imports the app
+        run: docker run --rm --entrypoint uv evergreen:ci run --no-dev --project /action/workspace python -c "import evergreen"
+      - name: Check that the compiler is removed
+        run: docker run --rm --entrypoint sh evergreen:ci -c '! command -v gcc'
